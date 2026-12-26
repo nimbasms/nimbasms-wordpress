@@ -4,7 +4,7 @@ Tags: sms, whatsapp, woocommerce, notifications, guinea
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,10 +71,16 @@ See the network coverage on www.nimbasms.com.
 
 == Changelog ==
 
+= 1.0.1 =
+* The send log keeps messages for 90 days, then deletes them. Use the `nimbasms_log_retention_days` filter to change this period (0 keeps them forever).
+
 = 1.0.0 =
 * Initial release: SMS and WhatsApp channels (Meta templates), WooCommerce integration with SMS fallback, WordPress notifications, manual sending, delivery-status webhook, send log, developer functions.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Send log entries older than 90 days are now deleted. See the changelog to keep them longer.
 
 = 1.0.0 =
 Initial release.

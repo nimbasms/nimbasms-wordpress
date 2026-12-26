@@ -3,7 +3,7 @@
  * Plugin Name:       Nimba SMS
  * Plugin URI:        https://github.com/nimbasms/nimbasms-wordpress
  * Description:       Connectez WordPress à Nimba SMS, la plateforme de communication professionnelle des entreprises (SMS, WhatsApp, e-mail) : notifications WooCommerce, envois SMS et WhatsApp (templates Meta), alertes et journal.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Nimba SMS
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NIMBASMS_VERSION', '1.0.0' );
+define( 'NIMBASMS_VERSION', '1.0.1' );
 define( 'NIMBASMS_PLUGIN_FILE', __FILE__ );
 define( 'NIMBASMS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NIMBASMS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -66,6 +66,7 @@ final class NimbaSMS_Plugin {
 	private function __construct() {
 		add_action( 'plugins_loaded', array( $this, 'maybe_load_woocommerce' ), 20 );
 
+		NimbaSMS_Logger::init();
 		NimbaSMS_Notifications::init();
 		NimbaSMS_Webhook::init();
 
@@ -82,6 +83,13 @@ final class NimbaSMS_Plugin {
 	}
 
 	/**
+	 * Deactivation: stop the log purge.
+	 */
+	public static function deactivate() {
+		wp_clear_scheduled_hook( NimbaSMS_Logger::PURGE_HOOK );
+	}
+
+	/**
 	 * Load WooCommerce integration when WooCommerce is active.
 	 */
 	public function maybe_load_woocommerce() {
@@ -93,5 +101,6 @@ final class NimbaSMS_Plugin {
 }
 
 register_activation_hook( __FILE__, array( 'NimbaSMS_Plugin', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'NimbaSMS_Plugin', 'deactivate' ) );
 
 NimbaSMS_Plugin::instance();

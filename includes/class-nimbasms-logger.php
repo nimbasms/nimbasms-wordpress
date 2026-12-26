@@ -15,6 +15,64 @@ if ( ! defined( 'ABSPATH' ) ) {
 class NimbaSMS_Logger {
 
 	/**
+	 * Cron hook that deletes old entries.
+	 */
+	const PURGE_HOOK = 'nimbasms_purge_logs';
+
+	/**
+	 * Default retention, in days.
+	 */
+	const RETENTION_DAYS = 90;
+
+	/**
+	 * Schedule the daily purge. Runs on init because updates do not trigger activation.
+	 */
+	public static function init() {
+		add_action( self::PURGE_HOOK, array( __CLASS__, 'purge' ) );
+		add_action( 'init', array( __CLASS__, 'schedule_purge' ) );
+	}
+
+	/**
+	 * Schedule the purge once.
+	 */
+	public static function schedule_purge() {
+		if ( ! wp_next_scheduled( self::PURGE_HOOK ) ) {
+			wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', self::PURGE_HOOK );
+		}
+	}
+
+	/**
+	 * Delete the entries older than the retention period.
+	 *
+	 * @return int|false Number of deleted rows, or false on error.
+	 */
+	public static function purge() {
+		global $wpdb;
+
+		/**
+		 * Filter how long messages stay in the send log.
+		 *
+		 * @param int $days Number of days, 0 to keep them forever.
+		 */
+		$days = absint( apply_filters( 'nimbasms_log_retention_days', self::RETENTION_DAYS ) );
+
+		if ( 0 === $days ) {
+			return 0;
+		}
+
+		$before = current_datetime()->modify( "-{$days} days" )->format( 'Y-m-d H:i:s' );
+
+		$table  = esc_sql( self::table() );
+
+		return $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+			$wpdb->prepare(
+				"DELETE FROM {$table} WHERE created_at < %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$before
+			)
+		);
+	}
+
+	/**
 	 * Table name (with prefix).
 	 *
 	 * @return string
