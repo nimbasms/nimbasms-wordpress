@@ -62,7 +62,7 @@ class NimbaSMS_Logger {
 
 		$before = current_datetime()->modify( "-{$days} days" )->format( 'Y-m-d H:i:s' );
 
-		$table  = esc_sql( self::table() );
+		$table = esc_sql( self::table() );
 
 		return $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 			$wpdb->prepare(
